@@ -1,0 +1,130 @@
+﻿@page "/"
+@attribute [Authorize]
+
+<PageTitle>Dashboard</PageTitle>
+
+<div class="page-header">
+    <div class="welcome-text">
+        <h2>Dashboard</h2>
+        <span style="color: #6b7280; font-size: 1.1rem;">Hello, Moroko! Here's your class overview.</span>
+    </div>
+    
+    <div class="action-bar">
+        <button class="btn btn-light" style="border-radius: 50%; width: 40px; height: 40px;">
+            <i class="bi bi-bell"></i>
+        </button>
+        <div style="display: flex; align-items: center; gap: 0.5rem; background: white; padding: 0.25rem 0.75rem; border-radius: 20px; box-shadow: var(--shadow-sm);">
+            <div class="avatar" style="width: 32px; height: 32px; background: var(--color-accent-tertiary);"></div>
+            <span style="font-weight: 500;">Moroko L.</span>
+            <i class="bi bi-chevron-down" style="font-size: 0.8rem;"></i>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card" style="background-color: #84cc16; color: white;">
+        <div>
+            <div class="d-flex justify-content-between">
+                <div class="avatar" style="background: rgba(255,255,255,0.2);">
+                   <i class="bi bi-people-fill" style="margin: 10px; color: white;"></i>
+                </div>
+            </div>
+            <div class="stat-value">5</div>
+            <div class="stat-label">20% of class</div>
+        </div>
+        <div class="stat-sub">Grade Avg: 23%</div>
+    </div>
+    
+    <div class="card" style="background-color: #eab308; color: white;">
+        <div>
+            <div class="d-flex justify-content-between">
+                <div class="avatar" style="background: rgba(255,255,255,0.2);">
+                    <i class="bi bi-book-half" style="margin: 10px; color: white;"></i>
+                </div>
+            </div>
+            <div class="stat-value">10</div>
+            <div class="stat-label">40% of class</div>
+        </div>
+        <div class="stat-sub">Grade Avg: 50%</div>
+    </div>
+    
+    <div class="card" style="background-color: #f97316; color: white;">
+        <div>
+            <div class="d-flex justify-content-between">
+                <div class="avatar" style="background: rgba(255,255,255,0.2);">
+                    <i class="bi bi-award-fill" style="margin: 10px; color: white;"></i>
+                </div>
+            </div>
+            <div class="stat-value">5</div>
+            <div class="stat-label">20% of class</div>
+        </div>
+        <div class="stat-sub">Grade Avg: 16%</div>
+    </div>
+</div>
+
+<div class="section-title">
+    <h3>Students Proficiency</h3>
+    <div style="display: flex; gap: 1rem;">
+        <span style="font-size: 0.9rem; color: var(--color-text-secondary); cursor: pointer;"><i class="bi bi-info-circle"></i> Learning Objectives</span>
+        <span style="font-size: 0.9rem; color: var(--color-text-secondary); cursor: pointer;">All Strands</span>
+    </div>
+</div>
+
+<div class="data-card">
+    <div class="student-row" style="font-weight: 600; color: var(--color-text-secondary); font-size: 0.85rem; text-transform: uppercase;">
+        <div>Full Name</div>
+        <div>Work Completed</div>
+        <div>Average Score</div>
+        <div>Performance</div>
+    </div>
+
+    @foreach (var student in Students)
+    {
+        <div class="student-row">
+            <div style="display: flex; align-items: center;">
+                <div class="avatar" style="margin-right: 1rem; background-image: url('https://i.pravatar.cc/150?u=@student.Id'); background-size: cover;"></div>
+                <span style="font-weight: 500;">@student.Name</span>
+            </div>
+            <div style="font-weight: 600;">@student.WorkCompleted / 36</div>
+            <div>
+                <div class="progress-pill">
+                    <div class="progress-fill" style="width: @student.Score%; background-color: @GetColor(student.Score);"></div>
+                    <span class="progress-text" style="color: @GetColor(student.Score);">@student.Score%</span>
+                </div>
+            </div>
+             <div style="display: flex; gap: 0.5rem; justify-content: space-around;">
+                 <span class="badge rounded-circle p-2" style="background: #f97316; color: white; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">@student.NeedingAttention</span>
+                 <span class="badge rounded-circle p-2" style="background: #eab308; color: white; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">@student.WorkingTowards</span>
+                 <span class="badge rounded-circle p-2" style="background: #84cc16; color: white; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">@student.Mastered</span>
+             </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<StudentViewModel> Students = new()
+    {
+        new StudentViewModel { Id = 1, Name = "Sabine Klein", WorkCompleted = 33, Score = 23, NeedingAttention = 45, WorkingTowards = 8, Mastered = 7 },
+        new StudentViewModel { Id = 2, Name = "Dante Podenzana", WorkCompleted = 31, Score = 53, NeedingAttention = 6, WorkingTowards = 35, Mastered = 19 },
+        new StudentViewModel { Id = 3, Name = "Susan Chan", WorkCompleted = 27, Score = 82, NeedingAttention = 1, WorkingTowards = 14, Mastered = 45 },
+         new StudentViewModel { Id = 4, Name = "Miles Morales", WorkCompleted = 35, Score = 95, NeedingAttention = 0, WorkingTowards = 5, Mastered = 50 }
+    };
+
+    private string GetColor(int score)
+    {
+        if (score < 40) return "#f97316"; // Orange
+        if (score < 70) return "#eab308"; // Yellow
+        return "#84cc16"; // Green
+    }
+
+    public class StudentViewModel
+    {
+        public int Id { get; set; }
+        public required string Name { get; set; }
+        public int WorkCompleted { get; set; }
+        public int Score { get; set; }
+        public int NeedingAttention { get; set; }
+        public int WorkingTowards { get; set; }
+        public int Mastered { get; set; }
+    }
+}

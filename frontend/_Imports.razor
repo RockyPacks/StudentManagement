@@ -1,0 +1,18 @@
+﻿@using System.Net.Http
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using Microsoft.AspNetCore.Components.WebAssembly.Http
+@using Microsoft.JSInterop
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
+@using Havoc.Frontend
+@using Havoc.Frontend.Layout
+@using Havoc.Frontend.Pages
+
+@* Every page requires authentication by default.
+   Public pages (Login, Register, Onboarding) must use @attribute [AllowAnonymous] *@
+@attribute [Authorize]

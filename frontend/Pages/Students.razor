@@ -1,0 +1,66 @@
+@page "/students"
+
+<PageTitle>Students</PageTitle>
+
+<div class="animate-fade-in">
+    <div class="page-header">
+        <div class="welcome-text">
+            <h2>Students</h2>
+            <span style="color: #6b7280; font-size: 1.1rem;">Manage enrollment and student profiles.</span>
+        </div>
+        
+        <div class="action-bar">
+            <button class="modern-btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Add Student
+            </button>
+        </div>
+    </div>
+
+    <div class="data-card">
+         <div class="d-flex justify-content-between align-items-center mb-4">
+            <input type="text" class="modern-input" placeholder="Search by name or ID..." style="width: 300px;" />
+            
+            <div class="d-flex gap-2">
+                <button class="modern-btn btn-secondary">
+                    <i class="bi bi-filter"></i> Filter
+                </button>
+                <button class="modern-btn btn-secondary">
+                    <i class="bi bi-download"></i> Export
+                </button>
+            </div>
+        </div>
+        
+        <div class="student-row" style="font-weight: 600; color: var(--color-text-secondary); font-size: 0.85rem; text-transform: uppercase;">
+            <div>Full Name</div>
+            <div>Grade / Class</div>
+            <div>Status</div>
+            <div class="text-end">Actions</div>
+        </div>
+
+        @foreach (var i in Enumerable.Range(1, 5))
+        {
+            <div class="student-row">
+                <div style="display: flex; align-items: center;">
+                    <div class="avatar" style="margin-right: 1rem; background-image: url('https://i.pravatar.cc/150?u=@(i + 10)'); background-size: cover;"></div>
+                    <div>
+                        <div style="font-weight: 500;">Student Name @i</div>
+                        <div style="font-size: 0.8rem; color: var(--color-text-secondary);">ID: ST-2024-00@(i)</div>
+                    </div>
+                </div>
+                <div>Class 10-A</div>
+                <div>
+                    <span class="badge rounded-pill bg-lime text-white px-3 py-2">Active</span>
+                </div>
+                <div class="text-end">
+                    <button class="btn btn-sm btn-light rounded-circle">
+                        <i class="bi bi-three-dots-vertical"></i>
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    // Placeholder logic
+}

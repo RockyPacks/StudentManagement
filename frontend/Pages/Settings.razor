@@ -1,0 +1,60 @@
+@page "/settings"
+
+<PageTitle>Settings</PageTitle>
+
+<div class="animate-fade-in">
+    <div class="page-header">
+        <div class="welcome-text">
+            <h2>Account Settings</h2>
+            <span style="color: #6b7280; font-size: 1.1rem;">Customize your preferences and account.</span>
+        </div>
+        
+        <div class="action-bar">
+            <button class="modern-btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </button>
+        </div>
+    </div>
+    
+    <div class="dashboard-grid">
+         <div class="card" style="grid-column: span 1;">
+            <div class="sidebar-nav">
+                <a href="settings/profile" class="nav-item active">
+                    <i class="bi bi-person-circle"></i> Profile
+                </a>
+                <a href="settings/security" class="nav-item">
+                    <i class="bi bi-shield-lock-fill"></i> Security
+                </a>
+                <a href="settings/notifications" class="nav-item">
+                    <i class="bi bi-bell-fill"></i> Notifications
+                </a>
+            </div>
+         </div>
+         
+         <div class="card" style="grid-column: span 2;">
+            <h3>Profile Information</h3>
+            <hr class="my-4 text-secondary opacity-25">
+             <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">First Name</label>
+                    <input type="text" class="modern-input" value="Moroko" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Last Name</label>
+                    <input type="text" class="modern-input" value="Lochueu" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-bold">Email Address</label>
+                    <input type="email" class="modern-input" value="moroko@example.com" />
+                </div>
+                <div class="col-12 d-flex justify-content-end mt-4">
+                    <button class="modern-btn btn-primary">Save Changes</button>
+                </div>
+            </div>
+         </div>
+    </div>
+</div>
+
+@code {
+    // Placeholder logic
+}

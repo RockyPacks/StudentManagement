@@ -1,0 +1,25 @@
+﻿@inherits LayoutComponentBase
+
+<div class="layout-container">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo">
+                <i class="bi bi-layers-fill text-lime"></i>
+                <span style="color: #111827;">Havoc</span>
+            </div>
+        </div>
+        
+        <NavMenu />
+        
+        <div style="margin-top: auto;">
+            <a href="logout" class="nav-item">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Log out</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        @Body
+    </main>
+</div>

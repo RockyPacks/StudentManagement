@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/Havoc.Application/Havoc.Application.csproj" />
+    <Project Path="backend/Havoc.Domain/Havoc.Domain.csproj" />
+    <Project Path="backend/Havoc.Infrastructure/Havoc.Infrastructure.csproj" />
+    <Project Path="backend/Havoc.Tests/Havoc.Tests.csproj" />
+  </Folder>
+  <Folder Name="/backend/Havoc.API/">
+    <Project Path="backend/Havoc.API/Havoc.Backend.csproj" />
+  </Folder>
+  <Folder Name="/frontend/">
+    <Project Path="frontend/Havoc.Frontend.csproj" />
+  </Folder>
+</Solution>

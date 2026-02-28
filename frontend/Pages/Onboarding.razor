@@ -1,0 +1,140 @@
+@page "/onboarding"
+@attribute [AllowAnonymous]
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@inject Havoc.Frontend.Services.ThemeService ThemeService
+@using Havoc.Frontend.Models
+@using System.ComponentModel.DataAnnotations
+
+<AuthorizeView>
+    <Authorized Context="authContext">
+        <div class="d-flex justify-content-center align-items-center vh-100">
+            <div class="card p-4 shadow-lg" style="max-width: 520px; width: 100%;">
+                <h3 class="fw-bold mb-1">Let's set up your portal</h3>
+                <p class="text-muted mb-4">
+                    Tell us your role and our AI will tailor the experience just for you.
+                </p>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger py-2">@errorMessage</div>
+                }
+
+                <EditForm Model="@onboardingModel" OnValidSubmit="HandleOnboarding">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Select your profession</label>
+                        <InputSelect class="form-select" @bind-Value="onboardingModel.Profession">
+                            <option value="">-- Choose one --</option>
+                            <option value="Driving School">Driving School Instructor</option>
+                            <option value="Lecturer">University / College Lecturer</option>
+                            <option value="Microsoft Certified Trainer">Microsoft Certified Trainer</option>
+                            <option value="Corporate Trainer">Corporate Trainer</option>
+                            <option value="Fitness Coach">Fitness Coach</option>
+                            <option value="Music Teacher">Music Teacher</option>
+                            <option value="Other">Other</option>
+                        </InputSelect>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            Or describe your role
+                            <span class="text-muted fw-normal">(overrides selection above)</span>
+                        </label>
+                        <InputText class="form-control"
+                                   @bind-Value="onboardingModel.CustomProfession"
+                                   placeholder="e.g. Piano Teacher, Yoga Instructor..." />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2" disabled="@isSubmitting">
+                        @if (isSubmitting)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                            <span>AI is generating your portal...</span>
+                        }
+                        else
+                        {
+                            <span>🚀 Get Started</span>
+                        }
+                    </button>
+                </EditForm>
+            </div>
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <div class="d-flex justify-content-center align-items-center vh-100">
+            <div class="text-center">
+                <h4>You need to be logged in</h4>
+                <a href="login" class="btn btn-primary mt-3">Go to Login</a>
+            </div>
+        </div>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    private OnboardingModel onboardingModel = new();
+    private bool isSubmitting = false;
+    private string errorMessage = "";
+
+    private async Task HandleOnboarding()
+    {
+        // Resolve the final profession string
+        var profession = !string.IsNullOrWhiteSpace(onboardingModel.CustomProfession)
+            ? onboardingModel.CustomProfession.Trim()
+            : onboardingModel.Profession;
+
+        if (string.IsNullOrWhiteSpace(profession))
+        {
+            errorMessage = "Please select or enter your profession.";
+            return;
+        }
+
+        isSubmitting = true;
+        errorMessage = "";
+
+        try
+        {
+            // POST to backend: saves profession to DB + calls Gemini
+            var response = await Http.PostAsJsonAsync(
+                "api/onboarding", new { Profession = profession });
+
+            if (response.IsSuccessStatusCode)
+            {
+                // Store the AI-generated theme in the ThemeService for the session
+                var theme = await response.Content.ReadFromJsonAsync<UiTheme>();
+                if (theme != null)
+                {
+                    ThemeService.SetTheme(theme);
+                }
+
+                Navigation.NavigateTo("/dashboard");
+            }
+            else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                errorMessage = "Session expired. Please log in again.";
+                Navigation.NavigateTo("/login");
+            }
+            else
+            {
+                var body = await response.Content.ReadAsStringAsync();
+                errorMessage = $"Failed to save your profile. Please try again.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Connection error: {ex.Message}";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    public class OnboardingModel
+    {
+        public string Profession { get; set; } = "";
+        public string CustomProfession { get; set; } = "";
+    }
+}

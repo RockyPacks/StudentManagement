@@ -1,0 +1,31 @@
+@page "/monitor"
+
+<PageTitle>Monitor</PageTitle>
+
+<div class="animate-fade-in">
+    <div class="page-header">
+        <div class="welcome-text">
+            <h2>Monitor Progress</h2>
+            <span style="color: #6b7280; font-size: 1.1rem;">Track student performance metrics.</span>
+        </div>
+        
+        <div class="action-bar">
+            <button class="modern-btn btn-secondary">
+                <i class="bi bi-download"></i> Export Report
+            </button>
+        </div>
+    </div>
+    
+    <div class="dashboard-grid">
+         <div class="card" style="grid-column: span 3;">
+            <h3 class="mb-4">Class Performance Over Time</h3>
+            <div style="height: 300px; background: #f9fafb; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--color-text-secondary);">
+                <i class="bi bi-graph-up me-2"></i> Chart Placeholder (Requires Chart.js integration)
+            </div>
+         </div>
+    </div>
+</div>
+
+@code {
+    // Placeholder logic
+}

@@ -1,0 +1,65 @@
+@page "/courses"
+
+<PageTitle>Courses</PageTitle>
+
+<div class="animate-fade-in">
+    <div class="page-header">
+        <div class="welcome-text">
+            <h2>Teaching & Courses</h2>
+            <span style="color: #6b7280; font-size: 1.1rem;">Manage curriculum and assignments.</span>
+        </div>
+        
+        <div class="action-bar">
+            <button class="modern-btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Create Course
+            </button>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+         @foreach (var course in CourseList)
+        {
+            <div class="card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="badge bg-lime text-white px-3 py-1 radius-lg">Active</span>
+                    <button class="btn btn-sm btn-light rounded-circle">
+                        <i class="bi bi-three-dots"></i>
+                    </button>
+                </div>
+                
+                <div>
+                    <h3 style="margin-bottom: 0.5rem;">@course.Name</h3>
+                    <p style="color: var(--color-text-secondary); font-size: 0.9rem;">
+                        <i class="bi bi-person-video3 me-2"></i> @course.Students Students
+                    </p>
+                </div>
+                
+                <div class="mt-4">
+                    <div class="d-flex justify-content-between mb-2" style="font-size: 0.85rem; font-weight: 600;">
+                        <span>Progress</span>
+                        <span>@course.Progress%</span>
+                    </div>
+                    <div class="progress" style="height: 8px; border-radius: 4px;">
+                        <div class="progress-bar bg-lime" style="width: @course.Progress%"></div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<CourseItem> CourseList = new()
+    {
+        new CourseItem { Name = "Mathematics 101", Students = 24, Progress = 65 },
+        new CourseItem { Name = "Physics Fundamentals", Students = 18, Progress = 40 },
+        new CourseItem { Name = "Chemistry Basics", Students = 22, Progress = 85 },
+        new CourseItem { Name = "Introduction to CS", Students = 30, Progress = 20 }
+    };
+
+    class CourseItem {
+        public string Name { get; set; } = "";
+        public int Students { get; set; }
+        public int Progress { get; set; }
+    }
+}

@@ -1,0 +1,58 @@
+@page "/assessments"
+
+<PageTitle>Assessments</PageTitle>
+
+<div class="animate-fade-in">
+    <div class="page-header">
+        <div class="welcome-text">
+            <h2>Assessments</h2>
+            <span style="color: #6b7280; font-size: 1.1rem;">Manage exams and grading.</span>
+        </div>
+        
+        <div class="action-bar">
+            <button class="modern-btn btn-primary">
+                <i class="bi bi-pencil-square"></i> New Assessment
+            </button>
+        </div>
+    </div>
+    
+    <div class="dashboard-grid">
+         <div class="card" style="grid-column: span 3;">
+            <div class="d-flex justify-content-between mb-4">
+                <h3 class="fw-bold">Upcoming Exams</h3>
+                <button class="btn btn-link text-lime text-decoraton-none">View All</button>
+            </div>
+            
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th scope="col">Exam Name</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Duration</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in Enumerable.Range(1, 3))
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-bold">Mid-Term Assessment @i</div>
+                                <span class="text-secondary small">Mathematics</span>
+                            </td>
+                            <td>Nov @(10 + i), 2024</td>
+                            <td>2 Hours</td>
+                            <td><span class="badge bg-yellow text-dark">Scheduled</span></td>
+                            <td><button class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+         </div>
+    </div>
+</div>
+
+@code {
+    // Placeholder logic
+}

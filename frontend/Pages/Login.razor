@@ -1,0 +1,160 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthStateProvider
+@inject Havoc.Frontend.Services.LocalStorageService LocalStorage
+@using System.ComponentModel.DataAnnotations
+@using System.Text.Json
+
+<div class="auth-container d-flex justify-content-center align-items-center vh-100">
+    <div class="card p-4 shadow-lg" style="width: 420px;">
+        <h3 class="text-center mb-1 fw-bold">Welcome Back</h3>
+        <p class="text-center text-muted mb-4">Sign in to your training portal</p>
+
+        @if (isError)
+        {
+            <div class="alert alert-danger py-2">@errorMessage</div>
+        }
+
+        <EditForm Model="@loginModel" OnValidSubmit="HandleLogin">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div class="mb-3">
+                <label class="form-label">Email address</label>
+                <InputText class="form-control" @bind-Value="loginModel.Email" placeholder="you@example.com" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <InputText type="password" class="form-control" @bind-Value="loginModel.Password" placeholder="••••••••" />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2" disabled="@isLoading">
+                @if (isLoading)
+                {
+                    <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                    <span>Signing in...</span>
+                }
+                else
+                {
+                    <span>Sign In</span>
+                }
+            </button>
+        </EditForm>
+
+        <hr class="my-3" />
+        <p class="text-center mb-0">Don't have an account? <a href="register">Create one</a></p>
+    </div>
+</div>
+
+@code {
+    private LoginModel loginModel = new();
+    private bool isError = false;
+    private bool isLoading = false;
+    private string errorMessage = "";
+
+    private async Task HandleLogin()
+    {
+        isError = false;
+        isLoading = true;
+
+        try
+        {
+            // Step 1: Authenticate with Identity API
+            var result = await Http.PostAsJsonAsync(
+                "/login?useCookies=false&useSessionCookies=false", loginModel);
+
+            if (!result.IsSuccessStatusCode)
+            {
+                isError = true;
+                errorMessage = result.StatusCode switch
+                {
+                    System.Net.HttpStatusCode.Unauthorized => "Invalid email or password.",
+                    System.Net.HttpStatusCode.BadRequest => "Invalid login attempt.",
+                    _ => $"Login failed ({(int)result.StatusCode})."
+                };
+                return;
+            }
+
+            var content = await result.Content.ReadAsStringAsync();
+            var tokenResponse = JsonSerializer.Deserialize<AccessTokenResponse>(
+                content, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+            if (tokenResponse?.AccessToken == null)
+            {
+                isError = true;
+                errorMessage = "No access token received from server.";
+                return;
+            }
+
+            // Step 2: Store tokens and notify Blazor auth state
+            await LocalStorage.SetItemAsync("authToken", tokenResponse.AccessToken);
+            if (!string.IsNullOrEmpty(tokenResponse.RefreshToken))
+                await LocalStorage.SetItemAsync("refreshToken", tokenResponse.RefreshToken);
+
+            var provider = (Havoc.Frontend.Services.CustomAuthenticationStateProvider)AuthStateProvider;
+            await provider.MarkUserAsAuthenticatedAsync(tokenResponse.AccessToken, tokenResponse.RefreshToken);
+
+            // Step 3: Check if user has already completed onboarding
+            var meResponse = await Http.GetAsync("/api/me");
+            if (meResponse.IsSuccessStatusCode)
+            {
+                var meContent = await meResponse.Content.ReadAsStringAsync();
+                var profile = JsonSerializer.Deserialize<UserProfile>(
+                    meContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+                if (profile?.HasCompletedOnboarding == true)
+                {
+                    // Already has a profession — go straight to dashboard
+                    Navigation.NavigateTo("/dashboard");
+                }
+                else
+                {
+                    // First time — go to onboarding to pick profession
+                    Navigation.NavigateTo("/onboarding");
+                }
+            }
+            else
+            {
+                // Fallback to onboarding if /api/me fails
+                Navigation.NavigateTo("/onboarding");
+            }
+        }
+        catch (Exception ex)
+        {
+            isError = true;
+            errorMessage = $"Connection error: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    public class LoginModel
+    {
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email format")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Password is required")]
+        public string Password { get; set; } = "";
+    }
+
+    public class AccessTokenResponse
+    {
+        public string? AccessToken { get; set; }
+        public int ExpiresIn { get; set; }
+        public string? RefreshToken { get; set; }
+    }
+
+    public class UserProfile
+    {
+        public string? Id { get; set; }
+        public string? Email { get; set; }
+        public string? Profession { get; set; }
+        public bool HasCompletedOnboarding { get; set; }
+    }
+}

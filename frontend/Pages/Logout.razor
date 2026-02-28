@@ -1,0 +1,18 @@
+@page "/logout"
+@inject Havoc.Frontend.Services.LocalStorageService LocalStorage
+@inject Havoc.Frontend.Services.ThemeService ThemeService
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthStateProvider
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        // LogoutAsync clears both authToken and refreshToken
+        var provider = (Havoc.Frontend.Services.CustomAuthenticationStateProvider)AuthStateProvider;
+        await provider.LogoutAsync();
+
+        ThemeService.Clear();
+
+        Navigation.NavigateTo("/login", forceLoad: true);
+    }
+}

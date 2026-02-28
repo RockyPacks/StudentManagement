@@ -1,0 +1,45 @@
+## ── .NET ──────────────────────────────────────────────────────────────────────
+# Build outputs
+bin/
+obj/
+*.user
+
+# User Secrets (NEVER commit these — they contain API keys & passwords)
+**/secrets.json
+**/appsettings.*.json
+!**/appsettings.json
+!**/appsettings.Development.json
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+
+# Rider / VS / VS Code
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vscode/
+
+## ── Docker ────────────────────────────────────────────────────────────────────
+# Don't ignore docker-compose — it's needed, but no secrets should be in it
+# docker-compose.override.yml can hold local secrets (add below if needed)
+docker-compose.override.yml
+
+## ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+## ── Logs ──────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+## ── EF Core Migrations (keep these — they're source controlled) ───────────────
+# !**/Migrations/
+
+## ── Environment files (if you ever add a .env) ───────────────────────────────
+.env
+.env.*

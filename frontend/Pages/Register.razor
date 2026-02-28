@@ -1,0 +1,102 @@
+@page "/register"
+@attribute [AllowAnonymous]
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@using System.ComponentModel.DataAnnotations
+
+<div class="auth-container d-flex justify-content-center align-items-center vh-100">
+    <div class="card p-4 shadow-lg" style="width: 400px;">
+        <h3 class="text-center mb-4">Create Account</h3>
+        
+        @if (isError)
+        {
+            <div class="alert alert-danger">@errorMessage</div>
+        }
+
+        @if (isSuccess)
+        {
+            <div class="alert alert-success">Account created successfully! Redirecting to login...</div>
+        }
+        else
+        {
+            <EditForm Model="@registerModel" OnValidSubmit="HandleRegister">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="mb-3">
+                    <label>Email</label>
+                    <InputText class="form-control" @bind-Value="registerModel.Email" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Password</label>
+                    <InputText type="password" class="form-control" @bind-Value="registerModel.Password" />
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100" disabled="@isLoading">
+                    @(isLoading ? "Creating Account..." : "Sign Up")
+                </button>
+            </EditForm>
+        }
+        
+        <p class="mt-3 text-center">Already have an account? <a href="login">Login</a></p>
+    </div>
+</div>
+
+@code {
+    private RegisterModel registerModel = new();
+    private bool isError = false;
+    private bool isSuccess = false;
+    private bool isLoading = false;
+    private string errorMessage = "";
+
+    private async Task HandleRegister()
+    {
+        isError = false;
+        isSuccess = false;
+        isLoading = true;
+
+        try
+        {
+            var result = await Http.PostAsJsonAsync("/register", registerModel);
+            
+            if (result.IsSuccessStatusCode)
+            {
+                isSuccess = true;
+                await Task.Delay(1500);
+                Navigation.NavigateTo("/login");
+            }
+            else
+            {
+                isError = true;
+                var content = await result.Content.ReadAsStringAsync();
+                errorMessage = result.StatusCode switch
+                {
+                    System.Net.HttpStatusCode.BadRequest => "Invalid email or password.",
+                    System.Net.HttpStatusCode.Conflict => "Email already exists.",
+                    _ => "Registration failed. Please try again."
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            isError = true;
+            errorMessage = $"Error: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    public class RegisterModel
+    {
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email format")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Password is required")]
+        [StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be at least 6 characters")]
+        public string Password { get; set; } = "";
+    }
+}
